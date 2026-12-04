@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ოჯახის ბიუჯეტი</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6b66;--bd:#e3e1da;--ac:#1f7a5a;--wn:#c0392b;--ac2:#e8f3ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151614;--card:#1f211e;--tx:#ecebe6;--mu:#9a9a92;--bd:#34362f;--ac:#4fc08f;--wn:#ff7b6b;--ac2:#1d2e26;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Noto Sans Georgian",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 4px}h3{font-size:14px;margin:0}
+.sub{color:var(--mu);margin-bottom:10px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.hero{background:var(--ac2);border-color:var(--ac)}
+.big{font-size:34px;font-weight:700;color:var(--ac)}.big.neg{color:var(--wn)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.cols .card{margin:0}
+.cols h3{padding-bottom:6px}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--bd);font-size:14px}
+.kv span{color:var(--mu)}.kv b{white-space:nowrap}
+.kv.hl{background:var(--ac2);border-radius:8px;padding:8px;margin-top:4px;border:0}.kv.hl span{color:var(--tx)}.kv.hl b{color:var(--ac);font-size:16px}
+.kv input{width:96px;text-align:right;padding:4px 8px}.cols .wide{grid-column:1/-1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+input{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);min-width:0}
+.row input[type=text]{flex:2 1 120px}.row input[type=number]{flex:1 1 90px}.row input[type=date]{flex:1 1 130px}
+button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:transparent;color:var(--mu);border:1px solid var(--bd)}
+button.x{background:transparent;color:var(--wn);padding:2px 8px;font-size:18px}
+button.tg{padding:2px 9px;background:transparent;color:var(--mu);border:1px solid var(--bd);font-size:15px}
+button.tg.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.it{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px solid var(--bd)}
+.it input{border-color:transparent;background:transparent}.it input:focus,.it input:hover{border-color:var(--bd);background:var(--bg)}
+.it .n{flex:1 1 110px;min-width:110px}.it .a{width:92px;text-align:right;font-weight:600}.it .p{width:84px;text-align:right}
+.it .d{width:128px;font-size:13px;color:var(--mu)}.it .df{width:70px;text-align:right;font-size:13px;font-weight:600}
+.ok{color:var(--ac)}.no{color:var(--wn)}
+.hd{display:flex;gap:6px;justify-content:flex-end;font-size:12px;color:var(--mu);padding-right:84px}
+.hd span{text-align:right}.hd span:nth-child(1){width:92px}.hd span:nth-child(2){width:84px}.hd span:nth-child(3){width:70px}
+.dh{display:flex;justify-content:space-between;margin-top:10px;padding:4px 8px;background:var(--bg);border-radius:8px;font-size:13px;color:var(--mu)}.dh b{color:var(--tx)}
+.tot{display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--bd);font-weight:700}
+.sec{margin-top:14px;padding-top:12px;border-top:2px solid var(--bd)}.sec:first-of-type{margin-top:8px}
+.sec .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;text-align:right;border-top:1px solid var(--bd);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<h1>💰 ოჯახის ბიუჯეტი</h1>
+<div class="sub" id="month"></div>
+<div class="sub" id="cloud"></div>
+
+<div class="card hero">
+  <div class="sub" style="margin:0">დღეს დახარჯვა შეგიძლია</div>
+  <div class="big" id="today"></div>
+  <div id="todaySub" class="sub" style="margin:4px 0 0"></div>
+  <div class="bar"><i id="pb"></i></div>
+</div>
+
+<div class="cols">
+  <div class="card">
+    <h3>📋 თვის გეგმა</h3>
+    <div class="kv"><span>ოჯახის საერთო შემოსავალი</span><b id="sInc"></b></div>
+    <div class="kv"><span>− დანაზოგი (ფიქსირებული)</span><b id="sSv"></b></div>
+    <div class="kv"><span>− რეგულარული ხარჯები</span><b id="sRec"></b></div>
+    <div class="kv"><span>− ერთჯერადი ხარჯები</span><b id="sOnc"></b></div>
+    <div class="kv hl"><span>= თავისუფალი თანხა</span><b id="sFree"></b></div>
+  </div>
+  <div class="card">
+    <h3>✅ ფაქტი</h3>
+    <div class="kv"><span>ფაქტიური შემოსავალი</span><b id="sAIn"></b></div>
+    
+    <div class="kv"><span>ფაქტიური ხარჯი სულ</span><b id="sAct"></b></div>
+    <div class="kv"><span>ფაქტიური დანაზოგი</span><b id="sSvP"></b></div>
+    
+    <div class="kv hl"><span>ფაქტიური ნაშთი</span><b id="sReal"></b></div>
+    
+    <div class="bar"><i id="pb2"></i></div>
+  </div>
+  <div class="card">
+    <h3>📆 დღეები და ლიმიტი</h3>
+    <div class="kv"><span>დარჩენილი დღეები</span><b id="sDays"></b></div>
+    <div class="kv"><span>დახარჯულია ყოველდღიურში</span><b id="sDly"></b></div>
+    <div class="kv"><span>ხვალინდელი ლიმიტი</span><b id="sTom"></b></div>
+    <div class="kv hl"><span>დარჩენილი დასახარჯი</span><b id="sRem"></b></div>
+  </div>
+  <div class="card wide">
+    <h3>🐷 დანაზოგი</h3>
+    <div class="big" id="svTot"></div>
+    <div class="sub" style="margin:0 0 6px">ჯამური დანაზოგი: წინა თვეები + ამ თვის დანაზოგი ახლა</div>
+    <div class="kv"><span>ფიქსირებული გადადება შემოსავლიდან (მინ. 100 ₾)</span><input type="number" id="svIn" min="100" inputmode="decimal" onchange="setSv(this.value)"></div>
+    <div class="kv"><span>გადადებულია (ფაქტი)</span><span style="display:flex;gap:6px;align-items:center"><input type="number" id="svP" inputmode="decimal" placeholder="ფაქტი" onchange="setSvP(this.value)"><button class="tg" id="svT" onclick="togSv()">✓</button></span></div>
+    <div class="kv"><span>+ დაზოგილი რეგულარულ და ერთჯერად ხარჯებზე</span><b id="svDiff"></b></div>
+    <div class="kv hl"><span>= ამ თვის დანაზოგი ახლა</span><b id="svNow"></b></div>
+    <div class="kv"><span>ყოველდღიურიდან დარჩენილი (პროგნოზი, თვის ბოლოს)</span><b id="svDly"></b></div>
+    <div class="kv"><span>პროგნოზული დანაზოგი თვის ბოლოს</span><b id="svProj"></b></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>👨‍👩‍👧 ოჯახის საერთო შემოსავალი</h2>
+  <div class="row"><input type="text" id="iN" placeholder="წყარო (ხელფასი...)" onkeydown="en(event,addInc)"><input type="number" id="iA" placeholder="თანხა ₾" inputmode="decimal" onkeydown="en(event,addInc)"><button onclick="addInc()">დამატება</button></div>
+  <div id="incL"></div>
+  <div class="row" style="margin:10px 0 0"><button class="g" onclick="carry()">შემოსავლის გადმოტანა წინა თვიდან</button></div>
+</div>
+
+<div class="card">
+  <h2>🧾 ხარჯები</h2>
+  <div class="sub">გადახდისას „ფაქტი“ ველში ჩაწერე რეალური თანხა ან დააჭირე ✓. ხელახლა დაჭერით ნიშანი მოიხსნება.</div>
+  <div class="sec">
+    <div class="top"><h3>🔁 რეგულარული (მეორდება ყოველ თვე)</h3></div>
+    <div class="sub">თანხის შეცვლა ეხება მიმდინარე და მომდევნო თვეებს; არქივი არ იცვლება.</div>
+    <div class="row"><input type="text" id="rN" placeholder="დასახელება" onkeydown="en(event,addRec)"><input type="number" id="rA" placeholder="თანხა ₾" inputmode="decimal" onkeydown="en(event,addRec)"><button onclick="addRec()">დამატება</button></div>
+    <div id="recL"></div>
+  </div>
+  <div class="sec">
+    <div class="top"><h3>📌 ერთჯერადი (მხოლოდ ამ თვეში)</h3></div>
+    <div class="sub">არარეგულარული, დაგეგმილი ხარჯები. მომდევნო თვეში აღარ გადადის.</div>
+    <div class="row"><input type="text" id="oN" placeholder="დასახელება" onkeydown="en(event,addOnc)"><input type="number" id="oA" placeholder="თანხა ₾" inputmode="decimal" onkeydown="en(event,addOnc)"><button onclick="addOnc()">დამატება</button></div>
+    <div id="oncL"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🛒 ყოველდღიური ხარჯები</h2>
+  <div class="sub">რასაც დღის განმავლობაში ხარჯავ. ითვლება დღიურ ლიმიტში და თავისთავად ფაქტიური ხარჯია.</div>
+  <div class="row"><input type="text" id="dN" placeholder="რაში (პროდუქტი, ტრანსპორტი...)" onkeydown="en(event,addDay)"><input type="number" id="dA" placeholder="თანხა ₾" inputmode="decimal" onkeydown="en(event,addDay)"><input type="date" id="dD"><button onclick="addDay()">დამატება</button></div>
+  <div id="dayL"></div>
+</div>
+
+<div class="card">
+  <h2>📊 დაგეგმილი და ფაქტიური</h2>
+  <div class="tw" id="cmp"></div>
+</div>
+
+<div class="card">
+  <h2>🗂 არქივი</h2>
+  <div class="tw" id="arch"></div>
+</div>
+<div class="card">
+  <h2>💾 მონაცემები</h2>
+  <div class="sub">ექსპორტი/იმპორტი: მონაცემების სხვა ადგილას გადასატანად ან სარეზერვო ასლისთვის.</div>
+  <textarea id="dump" rows="4" style="width:100%;font:12px monospace;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)"></textarea>
+  <div class="row" style="margin:8px 0 0"><button class="g" onclick="dumpOut()">ექსპორტი</button><button class="g" onclick="dumpIn()">იმპორტი</button></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const M=["იანვარი","თებერვალი","მარტი","აპრილი","მაისი","ივნისი","ივლისი","აგვისტო","სექტემბერი","ოქტომბერი","ნოემბერი","დეკემბერი"];
+const SEED=[["სოფიოს ფრჩხილები",50],["სოფიოს სიგარეტი",200],["კატების საკვები",150],["კომუნალურები",100],["სამომხმარებლო სესხი",1220],["ბინის ქირა",600]];
+let S={months:{}};
+try{const r=localStorage.getItem("budget_v1");if(r)S=JSON.parse(r)}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem("budget_v1",JSON.stringify(S))}catch(e){}};
+const save=()=>{saveLocal();if(window.cloud)window.cloud.push()};
+const f=n=>(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2})+" ₾";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const dstr=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const mk=d=>d.getFullYear()+"-"+p2(d.getMonth()+1);
+const sum=a=>(a||[]).reduce((s,x)=>s+x.a,0);
+const ef=a=>(a||[]).reduce((s,x)=>s+(x.p!=null?x.p:x.a),0);
+const en=(e,fn)=>{if(e.key==="Enter")fn()};
+const kind=x=>x.t||(x.f?"once":"daily");
+const clone=a=>JSON.parse(JSON.stringify(a));
+if(!S.v2){
+  S.rec=SEED.map((s,i)=>({id:i+1,n:s[0],a:s[1]}));
+  Object.values(S.months).forEach(m=>{
+    m.exp=(m.exp||[]).filter(x=>x.t||x.f||!SEED.some(s=>s[0]===x.n&&s[1]===x.a)).map(x=>x.t?x:{...x,t:x.f?"once":"daily"});
+  });
+  S.v2=1;
+}
+function cur(){const k=mk(new Date());const m=S.months[k]||(S.months[k]={inc:[],exp:[]});
+  if(!m.rec)m.rec=clone(S.rec||[]);if(m.sv==null)m.sv=Math.max(100,S.sv||100);return m}
+const nid=()=>Date.now()+Math.floor(Math.random()*1000);
+function val(a,b){const n=$(a).value.trim(),v=parseFloat($(b).value);return v>0?[n,v]:null}
+function addInc(){const r=val("iN","iA");if(!r)return;cur().inc.push({id:nid(),n:r[0]||"შემოსავალი",a:r[1]});$("iN").value=$("iA").value="";save();render();$("iN").focus()}
+function addRec(){const r=val("rN","rA");if(!r)return;const it={id:nid(),n:r[0]||"ხარჯი",a:r[1]};cur().rec.push(it);S.rec.push({...it});$("rN").value=$("rA").value="";save();render();$("rN").focus()}
+function addOnc(){const r=val("oN","oA");if(!r)return;cur().exp.push({id:nid(),n:r[0]||"ხარჯი",a:r[1],t:"once",d:dstr(new Date())});$("oN").value=$("oA").value="";save();render();$("oN").focus()}
+function addDay(){const r=val("dN","dA");if(!r)return;cur().exp.push({id:nid(),n:r[0]||"ხარჯი",a:r[1],t:"daily",d:$("dD").value||dstr(new Date())});$("dN").value=$("dA").value="";save();render();$("dN").focus()}
+function del(l,id){const m=cur();m[l]=m[l].filter(x=>x.id!==id);if(l==="rec")S.rec=S.rec.filter(x=>x.id!==id);save();render()}
+function ed(l,id,k,v){const m=cur();const it=m[l].find(x=>x.id===id);if(!it)return;
+  if(k==="p"&&(v===""||v==null)){delete it.p;save();return render()}
+  if(k==="a"||k==="p"){v=parseFloat(v);if(!(v>=0))return render()}
+  it[k]=v;if(l==="rec"&&k!=="p"){const t=S.rec.find(x=>x.id===id);if(t)t[k]=v}
+  save();render()}
+function carry(){const now=new Date(),c=cur();
+  const prev=Object.keys(S.months).filter(k=>k<mk(now)&&S.months[k].inc.length).sort().pop();
+  if(!prev){alert("წინა თვის შემოსავალი არ მოიძებნა");return}
+  if(c.inc.length&&!confirm("ამ თვეში შემოსავალი უკვე არის. მაინც გადმოვიტანო?"))return;
+  S.months[prev].inc.forEach(x=>{const{p,...r}=x;c.inc.push({...r,id:nid()})});save();render()}
+function setSvP(v){const m=cur();if(v===""||v==null){delete m.svp}else{v=parseFloat(v);if(!(v>=0))return render();m.svp=v}save();render()}
+function togSv(){const m=cur();if(m.svp!=null)delete m.svp;else m.svp=m.sv;save();render()}
+function setSv(v){v=parseFloat(v);if(!(v>=100))v=100;cur().sv=v;S.sv=v;save();render()}
+const dg=a=>(a||[]).reduce((s,x)=>s+(x.p!=null&&x.p<x.a?x.a-x.p:0),0);
+function mSave(m){const o=(m.exp||[]).filter(x=>kind(x)==="once"),dl=(m.exp||[]).filter(x=>kind(x)==="daily"),sv=m.sv||0,fr=sum(m.inc)-sv-sum(m.rec)-sum(o);return sv+dg(m.rec)+dg(o)+Math.max(fr-sum(dl),0)}
+const rowI=(l,x)=>`<div class="it"><input class="n" value="${esc(x.n)}" onchange="ed('${l}',${x.id},'n',this.value)"><input class="a" type="number" inputmode="decimal" value="${x.a}" onchange="ed('${l}',${x.id},'a',this.value)"><button class="x" onclick="del('${l}',${x.id})">×</button></div>`;
+const HD='<div class="hd"><span>დაგეგმ.</span><span>ფაქტი</span><span>სხვაობა</span></div>';
+const rowP=(l,x,inv)=>{const on=x.p!=null,d=on?(inv?x.p-x.a:x.a-x.p):null;return `<div class="it"><input class="n" value="${esc(x.n)}" onchange="ed('${l}',${x.id},'n',this.value)"><input class="a" type="number" inputmode="decimal" value="${x.a}" onchange="ed('${l}',${x.id},'a',this.value)"><input class="p" type="number" inputmode="decimal" placeholder="ფაქტი" value="${on?x.p:""}" onchange="ed('${l}',${x.id},'p',this.value)"><span class="df ${on?(d<0?"no":"ok"):""}">${on?(d>0?"+":"")+f(d):""}</span><button class="tg${on?" on":""}" title="${on?"ნიშნის მოხსნა":inv?"მიღებულია":"გადახდილია"}" onclick="ed('${l}',${x.id},'p',${on?"''":x.a})">✓</button><button class="x" onclick="del('${l}',${x.id})">×</button></div>`};
+const rowD=x=>`<div class="it"><input class="n" value="${esc(x.n)}" onchange="ed('exp',${x.id},'n',this.value)"><input class="d" type="date" value="${x.d}" onchange="ed('exp',${x.id},'d',this.value)"><input class="a" type="number" inputmode="decimal" value="${x.a}" onchange="ed('exp',${x.id},'a',this.value)"><button class="x" onclick="del('exp',${x.id})">×</button></div>`;
+const none='<div class="sub">ჯერ არ არის</div>';
+const tot=a=>`<div class="tot"><span>სულ</span><span>${f(sum(a))}</span></div>`;
+function render(){
+  const now=new Date(),m=cur(),td=dstr(now);
+  const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),day=now.getDate(),left=dim-day+1;
+  const once=m.exp.filter(x=>kind(x)==="once"),dly=m.exp.filter(x=>kind(x)==="daily");
+  const inc=sum(m.inc),rec=sum(m.rec),onc=sum(once),dAll=sum(dly),dToday=sum(dly.filter(x=>x.d===td));
+  const sv=m.sv,free=inc-sv-rec-onc,rem=free-dAll;
+  const allow=(free-(dAll-dToday))/left,lt=allow-dToday;
+  $("month").textContent=M[now.getMonth()]+" "+now.getFullYear()+" · დღე "+day+"/"+dim;
+  const t=$("today");t.textContent=f(Math.max(lt,0));t.className="big"+(lt<0?" neg":"");
+  $("todaySub").textContent=lt<0?"დღევანდელი ლიმიტი გადაჭარბებულია "+f(-lt)+"-ით":"დღევანდელი ლიმიტი: "+f(allow)+" · დახარჯულია: "+f(dToday);
+  $("pb").style.width=Math.min(100,allow>0?dToday/allow*100:100)+"%";
+  const dn=a=>a.filter(x=>x.p!=null),pl=a=>dn(a).reduce((s,x)=>s+x.a,0),ac=a=>dn(a).reduce((s,x)=>s+x.p,0),un=a=>a.filter(x=>x.p==null).reduce((s,x)=>s+x.a,0);
+  const aRec=ac(m.rec),aOnc=ac(once),act=aRec+aOnc+dAll,unp=un(m.rec)+un(once),aInc=ac(m.inc),rcv=un(m.inc);
+  $("sInc").textContent=f(inc);$("sSv").textContent=f(sv);$("sRec").textContent=f(rec);$("sOnc").textContent=f(onc);$("sFree").textContent=f(free);
+  $("sAIn").textContent=f(aInc);$("sAct").textContent=f(act);const svPv=m.svp||0;$("sSvP").textContent=f(svPv);$("sReal").textContent=f(aInc-act-svPv);
+  $("pb2").style.width=Math.min(100,aInc>0?act/aInc*100:(act>0?100:0))+"%";
+  $("sDays").textContent=left-(dToday>0?1:0);$("sDly").textContent=f(dAll);$("sRem").textContent=f(rem);
+  $("sTom").textContent=left>1?f(rem/(left-1)):"—";
+  const dgn=dg(m.rec)+dg(once),svNow=sv+dgn,dlo=Math.max(rem,0);
+  let prevT=0;Object.keys(S.months).forEach(k=>{if(k<mk(now))prevT+=mSave(S.months[k])});
+  $("svTot").textContent=f(prevT+svNow);$("svDiff").textContent=f(dgn);$("svNow").textContent=f(svNow);$("svDly").textContent=f(dlo);$("svProj").textContent=f(svNow+dlo);
+  if(document.activeElement!==$("svIn"))$("svIn").value=sv;
+  if(document.activeElement!==$("svP"))$("svP").value=m.svp==null?"":m.svp;
+  $("svT").className="tg"+(m.svp!=null?" on":"");$("svT").title=m.svp!=null?"ნიშნის მოხსნა":"გადადებულია";
+  $("incL").innerHTML=(m.inc.length?HD:"")+(m.inc.map(x=>rowP("inc",x,1)).join("")||none)+(m.inc.length?tot(m.inc):"");
+  $("recL").innerHTML=(m.rec.length?HD:"")+(m.rec.map(x=>rowP("rec",x)).join("")||none)+(m.rec.length?tot(m.rec):"");
+  $("oncL").innerHTML=(once.length?HD:"")+(once.map(x=>rowP("exp",x)).join("")||none)+(once.length?tot(once):"");
+  $("dayL").innerHTML=(()=>{const s=dly.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);let h="",pd="";s.forEach(x=>{if(x.d!==pd){pd=x.d;h+=`<div class="dh"><span>${x.d}</span><b>${f(sum(s.filter(y=>y.d===x.d)))}</b></div>`}h+=rowD(x)});return h||none})()+(dly.length?tot(dly):"");
+  const cr=(n,p,a,d,u)=>`<tr><td>${n}</td><td>${f(p)}</td><td>${f(a)}</td><td class="${d<0?"no":"ok"}">${d>0?"+":""}${f(d)}</td><td>${u}</td></tr>`;
+  $("cmp").innerHTML=`<table><tr><th></th><th>დაგეგმილი</th><th>ფაქტი</th><th>სხვაობა</th><th>დარჩა</th></tr>`+cr("შემოსავალი",inc,aInc,aInc-pl(m.inc),f(rcv))+cr("რეგულარული",rec,aRec,pl(m.rec)-aRec,f(un(m.rec)))+cr("ერთჯერადი",onc,aOnc,pl(once)-aOnc,f(un(once)))+cr("ყოველდღიური",free,dAll,free-dAll,"—")+`</table><div class="sub" style="margin-top:8px">+ ნიშნავს დაზოგვას (შემოსავალზე — მეტის მიღებას), − გადახარჯვას. რეგულარულ და ერთჯერად ხარჯებში სხვაობა ითვლება მხოლოდ უკვე გადახდილ პუნქტებზე; ყოველდღიურში დაგეგმილი = თვის თავისუფალი თანხა.</div>`;
+  const ks=Object.keys(S.months).filter(k=>k<mk(now)&&(S.months[k].inc.length||S.months[k].exp.length)).sort().reverse();
+  $("arch").innerHTML=ks.length?`<table><tr><th>თვე</th><th>შემოს.</th><th>რეგ.</th><th>ერთჯ.</th><th>ყოველდ.</th><th>ნაშთი</th><th>საშ./დღე</th><th>დანაზოგი</th></tr>`+ks.map(k=>{
+    const[y,mo]=k.split("-").map(Number),p=S.months[k],i=sum(p.inc),r=ef(p.rec),o=ef(p.exp.filter(x=>kind(x)==="once")),d=sum(p.exp.filter(x=>kind(x)==="daily")),n=i-(p.sv||0)-r-o-d,dm=new Date(y,mo,0).getDate();
+    return`<tr><td>${M[mo-1]} ${y}</td><td>${f(i)}</td><td>${f(r)}</td><td>${f(o)}</td><td>${f(d)}</td><td style="color:${n<0?"var(--wn)":"var(--ac)"}">${f(n)}</td><td>${f(d/dm)}</td><td>${f(mSave(p))}</td></tr>`}).join("")+"</table>":'<div class="sub">წინა თვეები გამოჩნდება აქ, როცა ახალი თვე დაიწყება</div>';
+}
+$("dD").value=dstr(new Date());
+save();render();
+window._d=dstr(new Date());
+setInterval(()=>{const k=dstr(new Date());if(window._d!==k){window._d=k;$("dD").value=k;render()}},60000);
+function dumpOut(){$("dump").value=JSON.stringify(S);$("dump").select()}
+function dumpIn(){try{const o=JSON.parse($("dump").value);if(!o.months)throw 0;S=o;saveLocal();if(window.cloud)window.cloud.pushAll();render();$("dump").value="";alert("იმპორტი დასრულდა")}catch(e){alert("მონაცემები არასწორია")}}
+</script>
+<script type="module">
+// ===== Firebase კონფიგი: ჩასვი შენი მონაცემები (Firebase Console → Project settings → Your apps → Web) =====
+const cfg = {
+  apiKey: "AIzaSyDqKO_MHxja6w8T25JV_jGcBUWqvF2p-_E",
+  authDomain: "managing-family-finances.firebaseapp.com",
+  projectId: "managing-family-finances",
+  appId: "1:563302936933:web:7835cc48cbaaa5e562f18c"
+};
+// =====================================================================================================
+const el=document.getElementById("cloud");
+if(cfg.apiKey.startsWith("PASTE")){el.textContent="📴 მხოლოდ ამ მოწყობილობაზე (Firebase არ არის მიერთებული)"}
+else{
+const V="https://www.gstatic.com/firebasejs/10.14.1/";
+const [A,Au,Fs]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+const app=A.initializeApp(cfg),auth=Au.getAuth(app);
+const db=Fs.initializeFirestore(app,{localCache:Fs.persistentLocalCache({tabManager:Fs.persistentMultipleTabManager()})});
+const col=Fs.collection(db,"family"),clean=o=>JSON.parse(JSON.stringify(o));
+let ready=false,unsub=null;
+const wr=(id,o)=>Fs.setDoc(Fs.doc(col,id),clean(o)).catch(e=>console.error(e));
+const wSet=()=>wr("settings",{rec:S.rec||[],sv:S.sv||100});
+window.cloud={
+  push(){if(!ready)return;const k=mk(new Date());if(S.months[k])wr("m_"+k,S.months[k]);wSet()},
+  pushAll(){if(!ready)return;Object.keys(S.months).forEach(k=>wr("m_"+k,S.months[k]));wSet()}};
+const redraw=()=>{const a=document.activeElement;if(a&&a.tagName==="INPUT")return setTimeout(redraw,1500);render()};
+const status=()=>{el.innerHTML="☁️ სინქრონიზებულია · "+auth.currentUser.email+' · <a href="#" onclick="cloudLogout();return false">გასვლა</a>'};
+const onSnap=snap=>{
+  const first=!ready,st=snap.docs.find(d=>d.id==="settings");
+  if(first&&!st){
+    if(snap.metadata.fromCache)return;          // ველოდებით სერვერის პასუხს
+    ready=true;window.cloud.pushAll();status();return}   // პირველი ატვირთვა: ლოკალური მონაცემები ღრუბელში
+  if(st){S.rec=st.data().rec||[];S.sv=st.data().sv||100}
+  if(first){const rk=snap.docs.filter(d=>d.id.startsWith("m_")).map(d=>d.id.slice(2));
+    Object.keys(S.months).forEach(k=>{if(!rk.includes(k))delete S.months[k]})}   // ახალი მოწყობილობა: ღრუბელი არის ჭეშმარიტება
+  snap.docs.forEach(d=>{if(d.id.startsWith("m_")&&!d.metadata.hasPendingWrites)S.months[d.id.slice(2)]=d.data()});
+  ready=true;saveLocal();status();redraw()};
+const prov=new Au.GoogleAuthProvider();
+window.cloudLogin=()=>Au.signInWithPopup(auth,prov).catch(e=>alert(e.message));
+window.cloudLogout=()=>Au.signOut(auth);
+Au.onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}ready=false;
+  if(!u){el.innerHTML='<button onclick="cloudLogin()">☁️ Google-ით შესვლა და სინქრონიზაცია</button>';return}
+  el.textContent="☁️ დაკავშირება...";
+  unsub=Fs.onSnapshot(col,onSnap,e=>{el.textContent="⚠️ წვდომა აკრძალულია: ეს ელფოსტა არ არის ნებადართული Firestore-ის წესებში"})});
+}
+</script>
+</body>
+</html>
