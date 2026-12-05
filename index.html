@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ოჯახის ბიუჯეტი</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f7a5a">
+<title>საოჯახო ფინანსების მართვა</title>
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6b66;--bd:#e3e1da;--ac:#1f7a5a;--wn:#c0392b;--ac2:#e8f3ee;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -50,7 +54,7 @@ th,td{padding:7px 6px;text-align:right;border-top:1px solid var(--bd);white-spac
 </head>
 <body>
 <main>
-<h1>💰 ოჯახის ბიუჯეტი</h1>
+<h1>💰 საოჯახო ფინანსების მართვა</h1>
 <div class="sub" id="month"></div>
 <div class="sub" id="cloud"></div>
 
@@ -94,10 +98,6 @@ th,td{padding:7px 6px;text-align:right;border-top:1px solid var(--bd);white-spac
     <div class="sub" style="margin:0 0 6px">ჯამური დანაზოგი: წინა თვეები + ამ თვის დანაზოგი ახლა</div>
     <div class="kv"><span>ფიქსირებული გადადება შემოსავლიდან (მინ. 100 ₾)</span><input type="number" id="svIn" min="100" inputmode="decimal" onchange="setSv(this.value)"></div>
     <div class="kv"><span>გადადებულია (ფაქტი)</span><span style="display:flex;gap:6px;align-items:center"><input type="number" id="svP" inputmode="decimal" placeholder="ფაქტი" onchange="setSvP(this.value)"><button class="tg" id="svT" onclick="togSv()">✓</button></span></div>
-    <div class="kv"><span>+ დაზოგილი რეგულარულ და ერთჯერად ხარჯებზე</span><b id="svDiff"></b></div>
-    <div class="kv hl"><span>= ამ თვის დანაზოგი ახლა</span><b id="svNow"></b></div>
-    <div class="kv"><span>ყოველდღიურიდან დარჩენილი (პროგნოზი, თვის ბოლოს)</span><b id="svDly"></b></div>
-    <div class="kv"><span>პროგნოზული დანაზოგი თვის ბოლოს</span><b id="svProj"></b></div>
   </div>
 </div>
 
@@ -223,7 +223,7 @@ function render(){
   $("sTom").textContent=left>1?f(rem/(left-1)):"—";
   const dgn=dg(m.rec)+dg(once),svNow=sv+dgn,dlo=Math.max(rem,0);
   let prevT=0;Object.keys(S.months).forEach(k=>{if(k<mk(now))prevT+=mSave(S.months[k])});
-  $("svTot").textContent=f(prevT+svNow);$("svDiff").textContent=f(dgn);$("svNow").textContent=f(svNow);$("svDly").textContent=f(dlo);$("svProj").textContent=f(svNow+dlo);
+  $("svTot").textContent=f(prevT+svNow);
   if(document.activeElement!==$("svIn"))$("svIn").value=sv;
   if(document.activeElement!==$("svP"))$("svP").value=m.svp==null?"":m.svp;
   $("svT").className="tg"+(m.svp!=null?" on":"");$("svT").title=m.svp!=null?"ნიშნის მოხსნა":"გადადებულია";
